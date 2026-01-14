@@ -1,170 +1,186 @@
-<!DOCTYPE html>
-<html lang="es">
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Widget Resultados Académicos - CEIP El Tejar</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        body { background-color: #f9fafb; font-family: 'Inter', sans-serif; }
-        .card { background: white; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
-        .chart-container { position: relative; height: 300px; width: 100%; }
-    </style>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2487.7">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  </style>
 </head>
-<body class="p-4">
-
-    <!-- Header -->
-    <div class="mb-6 flex justify-between items-center">
-        <div>
-            <h1 class="text-2xl font-bold text-gray-800">📊 Análisis 1ª Evaluación</h1>
-            <p class="text-sm text-gray-500">CEIP El Tejar | Curso 2025/2026</p>
-        </div>
-        <div class="text-right">
-            <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded">LOMLOE</span>
-        </div>
-    </div>
-
-    <!-- KPIs Rápidos -->
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-        <div class="card p-4 border-l-4 border-green-500">
-            <p class="text-xs text-gray-500 uppercase font-bold">Éxito Global</p>
-            <p class="text-2xl font-black text-gray-800">84.5%</p>
-        </div>
-        <div class="card p-4 border-l-4 border-blue-500">
-            <p class="text-xs text-gray-500 uppercase font-bold">Área Top (EF)</p>
-            <p class="text-2xl font-black text-gray-800">96.2%</p>
-        </div>
-        <div class="card p-4 border-l-4 border-yellow-500">
-            <p class="text-xs text-gray-500 uppercase font-bold">Área Crítica</p>
-            <p class="text-2xl font-black text-gray-800">Lengua</p>
-        </div>
-        <div class="card p-4 border-l-4 border-purple-500">
-            <p class="text-xs text-gray-500 uppercase font-bold">Reto SMART</p>
-            <p class="text-2xl font-black text-gray-800">-10% Ins.</p>
-        </div>
-    </div>
-
-    <!-- Filtros de Visualización -->
-    <div class="mb-6 flex gap-2">
-        <button onclick="updateCharts('ciclo')" id="btn-ciclo" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition">Vista por Ciclo</button>
-        <button onclick="updateCharts('nivel')" id="btn-nivel" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-300 transition">Vista por Nivel</button>
-    </div>
-
-    <!-- Gráficas Principales -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        
-        <!-- Gráfica 1: Comparativa de Áreas Instrumentales -->
-        <div class="card p-6">
-            <h3 class="text-lg font-bold text-gray-700 mb-4 text-center">Rendimiento por Áreas (%)</h3>
-            <div class="chart-container">
-                <canvas id="areasChart"></canvas>
-            </div>
-        </div>
-
-        <!-- Gráfica 2: Comparativa de Éxito por Ciclo -->
-        <div class="card p-6">
-            <h3 class="text-lg font-bold text-gray-700 mb-4 text-center">Comparativa Evolutiva por Niveles</h3>
-            <div class="chart-container">
-                <canvas id="ciclosChart"></canvas>
-            </div>
-        </div>
-
-    </div>
-
-    <script>
-        let areasChart, ciclosChart;
-
-        const dataSets = {
-            ciclo: {
-                labels: ['1º Ciclo', '2º Ciclo', '3º Ciclo'],
-                lengua: [82.1, 78.5, 77.3],
-                mates: [89.6, 84.2, 91.6],
-                medio: [93.6, 92.6, 86.6],
-                ingles: [85.0, 81.2, 88.4]
-            },
-            nivel: {
-                labels: ['1º Prim', '2º Prim', '3º Prim', '4º Prim', '5º Prim', '6º Prim'],
-                lengua: [82.1, 79.7, 73.1, 85.0, 77.3, 82.5],
-                mates: [89.6, 86.0, 84.2, 89.0, 89.6, 91.6],
-                medio: [93.6, 94.0, 86.6, 93.9, 87.5, 90.2],
-                ingles: [85.0, 83.0, 78.5, 84.0, 88.4, 92.0]
-            }
-        };
-
-        function initCharts() {
-            const ctx1 = document.getElementById('areasChart').getContext('2d');
-            const ctx2 = document.getElementById('ciclosChart').getContext('2d');
-
-            // Configuración Gráfica de Barras Agrupadas
-            areasChart = new Chart(ctx1, {
-                type: 'bar',
-                data: {
-                    labels: dataSets.ciclo.labels,
-                    datasets: [
-                        { label: 'Lengua', data: dataSets.ciclo.lengua, backgroundColor: '#3b82f6' },
-                        { label: 'Matemáticas', data: dataSets.ciclo.mates, backgroundColor: '#10b981' },
-                        { label: 'Inglés', data: dataSets.ciclo.ingles, backgroundColor: '#f59e0b' },
-                        { label: 'C. Medio', data: dataSets.ciclo.medio, backgroundColor: '#8b5cf6' }
-                    ]
-                },
-                options: {
-                    maintainAspectRatio: false,
-                    scales: { y: { beginAtZero: true, max: 100 } },
-                    plugins: { legend: { position: 'bottom' } }
-                }
-            });
-
-            // Configuración Gráfica de Radar o Líneas para Tendencia
-            ciclosChart = new Chart(ctx2, {
-                type: 'line',
-                data: {
-                    labels: dataSets.ciclo.labels,
-                    datasets: [{
-                        label: 'Media de Éxito Trimestral',
-                        data: [87.5, 84.1, 85.9],
-                        borderColor: '#ef4444',
-                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                        fill: true,
-                        tension: 0.4
-                    }]
-                },
-                options: {
-                    maintainAspectRatio: false,
-                    scales: { y: { beginAtZero: false, min: 70, max: 100 } },
-                    plugins: { legend: { display: false } }
-                }
-            });
-        }
-
-        function updateCharts(mode) {
-            // Actualizar botones
-            document.getElementById('btn-ciclo').className = mode === 'ciclo' ? 'bg-blue-600 text-white px-4 py-2 rounded-lg text-sm' : 'bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm';
-            document.getElementById('btn-nivel').className = mode === 'nivel' ? 'bg-blue-600 text-white px-4 py-2 rounded-lg text-sm' : 'bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm';
-
-            // Actualizar Datos
-            areasChart.data.labels = dataSets[mode].labels;
-            areasChart.data.datasets[0].data = dataSets[mode].lengua;
-            areasChart.data.datasets[1].data = dataSets[mode].mates;
-            areasChart.data.datasets[2].data = dataSets[mode].ingles;
-            areasChart.data.datasets[3].data = dataSets[mode].medio;
-            areasChart.update();
-
-            // Actualizar Tendencia
-            if(mode === 'nivel') {
-                const medias = dataSets.nivel.labels.map((_, i) => 
-                    (dataSets.nivel.lengua[i] + dataSets.nivel.mates[i] + dataSets.nivel.medio[i] + dataSets.nivel.ingles[i]) / 4
-                );
-                ciclosChart.data.labels = dataSets.nivel.labels;
-                ciclosChart.data.datasets[0].data = medias;
-            } else {
-                ciclosChart.data.labels = dataSets.ciclo.labels;
-                ciclosChart.data.datasets[0].data = [87.5, 84.1, 85.9];
-            }
-            ciclosChart.update();
-        }
-
-        window.onload = initCharts;
-    </script>
+<body>
+<p class="p1">&lt;!DOCTYPE html&gt;</p>
+<p class="p1">&lt;html lang="es"&gt;</p>
+<p class="p1">&lt;head&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;meta charset="UTF-8"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;title&gt;Widget Resultados Académicos - CEIP El Tejar&lt;/title&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;script src="https://cdn.jsdelivr.net/npm/chart.js"&gt;&lt;/script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;script src="https://cdn.tailwindcss.com"&gt;&lt;/script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;style&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>body { background-color: #f9fafb; font-family: 'Inter', sans-serif; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.card { background: white; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.chart-container { position: relative; height: 300px; width: 100%; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/style&gt;</p>
+<p class="p1">&lt;/head&gt;</p>
+<p class="p1">&lt;body class="p-4"&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- Header --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="mb-6 flex justify-between items-center"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;h1 class="text-2xl font-bold text-gray-800"&gt;📊 Análisis 1ª Evaluación&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;p class="text-sm text-gray-500"&gt;CEIP El Tejar | Curso 2025/2026&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="text-right"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded"&gt;LOMLOE&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- KPIs Rápidos --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="card p-4 border-l-4 border-green-500"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;p class="text-xs text-gray-500 uppercase font-bold"&gt;Éxito Global&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;p class="text-2xl font-black text-gray-800"&gt;84.5%&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="card p-4 border-l-4 border-blue-500"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;p class="text-xs text-gray-500 uppercase font-bold"&gt;Área Top (EF)&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;p class="text-2xl font-black text-gray-800"&gt;96.2%&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="card p-4 border-l-4 border-yellow-500"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;p class="text-xs text-gray-500 uppercase font-bold"&gt;Área Crítica&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;p class="text-2xl font-black text-gray-800"&gt;Lengua&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="card p-4 border-l-4 border-purple-500"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;p class="text-xs text-gray-500 uppercase font-bold"&gt;Reto SMART&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;p class="text-2xl font-black text-gray-800"&gt;-10% Ins.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- Filtros de Visualización --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="mb-6 flex gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button onclick="updateCharts('ciclo')" id="btn-ciclo" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition"&gt;Vista por Ciclo&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button onclick="updateCharts('nivel')" id="btn-nivel" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-300 transition"&gt;Vista por Nivel&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- Gráficas Principales --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="grid grid-cols-1 lg:grid-cols-2 gap-6"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;!-- Gráfica 1: Comparativa de Áreas Instrumentales --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="card p-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;h3 class="text-lg font-bold text-gray-700 mb-4 text-center"&gt;Rendimiento por Áreas (%)&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="chart-container"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;canvas id="areasChart"&gt;&lt;/canvas&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;!-- Gráfica 2: Comparativa de Éxito por Ciclo --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="card p-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;h3 class="text-lg font-bold text-gray-700 mb-4 text-center"&gt;Comparativa Evolutiva por Niveles&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="chart-container"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;canvas id="ciclosChart"&gt;&lt;/canvas&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>let areasChart, ciclosChart;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>const dataSets = {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>ciclo: {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>labels: ['1º Ciclo', '2º Ciclo', '3º Ciclo'],</p>
+<p class="p1"><span class="Apple-converted-space">                </span>lengua: [82.1, 78.5, 77.3],</p>
+<p class="p1"><span class="Apple-converted-space">                </span>mates: [89.6, 84.2, 91.6],</p>
+<p class="p1"><span class="Apple-converted-space">                </span>medio: [93.6, 92.6, 86.6],</p>
+<p class="p1"><span class="Apple-converted-space">                </span>ingles: [85.0, 81.2, 88.4]</p>
+<p class="p1"><span class="Apple-converted-space">            </span>},</p>
+<p class="p1"><span class="Apple-converted-space">            </span>nivel: {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>labels: ['1º Prim', '2º Prim', '3º Prim', '4º Prim', '5º Prim', '6º Prim'],</p>
+<p class="p1"><span class="Apple-converted-space">                </span>lengua: [82.1, 79.7, 73.1, 85.0, 77.3, 82.5],</p>
+<p class="p1"><span class="Apple-converted-space">                </span>mates: [89.6, 86.0, 84.2, 89.0, 89.6, 91.6],</p>
+<p class="p1"><span class="Apple-converted-space">                </span>medio: [93.6, 94.0, 86.6, 93.9, 87.5, 90.2],</p>
+<p class="p1"><span class="Apple-converted-space">                </span>ingles: [85.0, 83.0, 78.5, 84.0, 88.4, 92.0]</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>function initCharts() {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const ctx1 = document.getElementById('areasChart').getContext('2d');</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const ctx2 = document.getElementById('ciclosChart').getContext('2d');</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Configuración Gráfica de Barras Agrupadas</p>
+<p class="p1"><span class="Apple-converted-space">            </span>areasChart = new Chart(ctx1, {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>type: 'bar',</p>
+<p class="p1"><span class="Apple-converted-space">                </span>data: {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>labels: dataSets.ciclo.labels,</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>datasets: [</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>{ label: 'Lengua', data: dataSets.ciclo.lengua, backgroundColor: '#3b82f6' },</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>{ label: 'Matemáticas', data: dataSets.ciclo.mates, backgroundColor: '#10b981' },</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>{ label: 'Inglés', data: dataSets.ciclo.ingles, backgroundColor: '#f59e0b' },</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>{ label: 'C. Medio', data: dataSets.ciclo.medio, backgroundColor: '#8b5cf6' }</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>]</p>
+<p class="p1"><span class="Apple-converted-space">                </span>},</p>
+<p class="p1"><span class="Apple-converted-space">                </span>options: {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>maintainAspectRatio: false,</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>scales: { y: { beginAtZero: true, max: 100 } },</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>plugins: { legend: { position: 'bottom' } }</p>
+<p class="p1"><span class="Apple-converted-space">                </span>}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Configuración Gráfica de Radar o Líneas para Tendencia</p>
+<p class="p1"><span class="Apple-converted-space">            </span>ciclosChart = new Chart(ctx2, {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>type: 'line',</p>
+<p class="p1"><span class="Apple-converted-space">                </span>data: {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>labels: dataSets.ciclo.labels,</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>datasets: [{</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>label: 'Media de Éxito Trimestral',</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>data: [87.5, 84.1, 85.9],</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>borderColor: '#ef4444',</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>backgroundColor: 'rgba(239, 68, 68, 0.1)',</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>fill: true,</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>tension: 0.4</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>}]</p>
+<p class="p1"><span class="Apple-converted-space">                </span>},</p>
+<p class="p1"><span class="Apple-converted-space">                </span>options: {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>maintainAspectRatio: false,</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>scales: { y: { beginAtZero: false, min: 70, max: 100 } },</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>plugins: { legend: { display: false } }</p>
+<p class="p1"><span class="Apple-converted-space">                </span>}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>function updateCharts(mode) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Actualizar botones</p>
+<p class="p1"><span class="Apple-converted-space">            </span>document.getElementById('btn-ciclo').className = mode === 'ciclo' ? 'bg-blue-600 text-white px-4 py-2 rounded-lg text-sm' : 'bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm';</p>
+<p class="p1"><span class="Apple-converted-space">            </span>document.getElementById('btn-nivel').className = mode === 'nivel' ? 'bg-blue-600 text-white px-4 py-2 rounded-lg text-sm' : 'bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Actualizar Datos</p>
+<p class="p1"><span class="Apple-converted-space">            </span>areasChart.data.labels = dataSets[mode].labels;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>areasChart.data.datasets[0].data = dataSets[mode].lengua;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>areasChart.data.datasets[1].data = dataSets[mode].mates;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>areasChart.data.datasets[2].data = dataSets[mode].ingles;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>areasChart.data.datasets[3].data = dataSets[mode].medio;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>areasChart.update();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Actualizar Tendencia</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if(mode === 'nivel') {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const medias = dataSets.nivel.labels.map((_, i) =&gt;<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>(dataSets.nivel.lengua[i] + dataSets.nivel.mates[i] + dataSets.nivel.medio[i] + dataSets.nivel.ingles[i]) / 4</p>
+<p class="p1"><span class="Apple-converted-space">                </span>);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>ciclosChart.data.labels = dataSets.nivel.labels;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>ciclosChart.data.datasets[0].data = medias;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>ciclosChart.data.labels = dataSets.ciclo.labels;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>ciclosChart.data.datasets[0].data = [87.5, 84.1, 85.9];</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>ciclosChart.update();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>window.onload = initCharts;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/script&gt;</p>
+<p class="p1">&lt;/body&gt;</p>
+<p class="p1">&lt;/html&gt;</p>
 </body>
 </html>
